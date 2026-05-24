@@ -1,0 +1,13 @@
+[phases.setup]
+nixPkgs = ["python312", "gcc"]
+
+[phases.install]
+cmds = ["pip install -r requirements.txt"]
+
+[phases.build]
+cmds = [
+    "cd wealth_projection_engine && DJANGO_SETTINGS_MODULE=config.settings.production python manage.py collectstatic --noinput",
+]
+
+[start]
+cmd = "cd wealth_projection_engine && python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 120"
